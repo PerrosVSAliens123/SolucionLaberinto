@@ -70,6 +70,7 @@ public class SolucionLaberinto1 {
                         break;
                 }
             } else {
+                //p
                 System.out.println("\nError: Debe ingresar un valor numérico válido.");
                 scanner.next();
             }
