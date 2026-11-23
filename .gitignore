@@ -1,1 +1,15 @@
+# Compiled class files
+*.class
+
+# Package Files
+*.jar
+*.war
+*.ear
+
+# NetBeans specific folders
+/nbproject/private/
 /build/
+/nbgradle/
+nbproject/build-impl.xml
+nbproject/javadoc.properties
+nbproject/private/
