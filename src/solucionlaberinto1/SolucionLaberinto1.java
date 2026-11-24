@@ -189,8 +189,20 @@ public class SolucionLaberinto1 {
     }
     private static Grafo cargarLaberinto(Scanner scanner) {
 
-        // Pendiente conectar el metodo de carga.
+        System.out.print("Ingrese la ruta del laberinto: ");
 
+        String ruta = scanner.nextLine();
+
+        Laberinto laberinto = LectorLaberinto.cargar(ruta);
+
+        if (laberinto == null) {
         return null;
+        }
+
+        Grafo grafo = new Grafo();
+
+        grafo.construirDesdeLaberinto(laberinto);
+
+        return grafo;
     }
 }
