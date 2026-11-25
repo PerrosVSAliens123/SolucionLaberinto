@@ -12,6 +12,8 @@ import java.util.Queue;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.LinkedList;
+import java.util.LinkedHashSet;
+import java.util.Arrays;
 
 public class Grafo {
     // Lista de adyacencia del grafo
@@ -37,6 +39,10 @@ public class Grafo {
     private Map<Integer, Integer> distancias;
     private Map<Integer, Integer> predecesoresDijkstra;
     private boolean solucionDijkstra;
+    // Ultimo resultado calculado
+    private List<Integer> ultimoCamino;
+    private boolean ultimaSolucion;
+
 
     // Constructor
     public Grafo() {
@@ -55,8 +61,15 @@ public class Grafo {
         distancias = new TreeMap<>();
         predecesoresDijkstra = new TreeMap<>();
         solucionDijkstra = false;
+        ultimoCamino = new ArrayList<>();
+        ultimaSolucion = false;
     }
+    private void guardarUltimoResultado(
+            List<Integer> camino, boolean solucion) {
 
+        ultimoCamino = new ArrayList<>(camino);
+        ultimaSolucion = solucion;
+    }
     // Agregar nodo sin posicion
     public void agregarNodo(int nodo) {
         if (!adyacencia.containsKey(nodo)) {
@@ -152,6 +165,7 @@ public class Grafo {
         if (solucionDFS) {
             caminoDFS = reconstruirCamino(predecesoresDFS);
         }
+        guardarUltimoResultado(caminoDFS, solucionDFS);
         return new ArrayList<>(caminoDFS);
     }
 
@@ -201,6 +215,9 @@ public class Grafo {
         if (solucionBFS) {
             caminoBFS = reconstruirCamino(predecesoresBFS);
         }
+
+        guardarUltimoResultado(caminoBFS, solucionBFS);
+
         return new ArrayList<>(caminoBFS);
     }
 
@@ -273,6 +290,9 @@ public class Grafo {
         if (solucionDijkstra) {
             caminoDijkstra = reconstruirCamino(predecesoresDijkstra);
         }
+
+        guardarUltimoResultado(caminoDijkstra, solucionDijkstra);
+
         return new ArrayList<>(caminoDijkstra);
     }
 
@@ -349,6 +369,188 @@ public class Grafo {
         return solucionDijkstra;
     }
 
+    // DESPLEGAR LABERINTO EN CONSOLA
+    public void despliegaLaberinto(List<Integer> ordenVisita) {
+
+        if (posiciones.isEmpty()) {
+            System.out.println("Error: No hay coordenadas para dibujar el laberinto.");
+            return;
+        }
+
+        Set<Integer> visitados = new LinkedHashSet<>();
+        Integer actual = null;
+
+        // Obtener los vertices visitados
+        if (ordenVisita != null) {
+
+            for (Integer nodo : ordenVisita) {
+
+                if (nodo != null && posiciones.containsKey(nodo)) {
+                    visitados.add(nodo);
+                    actual = nodo;
+                }
+            }
+        }
+
+        System.out.println("\n========== LABERINTO ==========");
+
+        mostrarLeyenda();
+
+        Set<Integer> camino = ultimaSolucion
+                ? new HashSet<>(ultimoCamino)
+                : Collections.emptySet();
+
+        dibujarLaberinto(visitados, actual, camino);
+
+        System.out.println("\nVertices visitados: " + visitados.size());
+
+        if (actual != null) {
+            System.out.println("Ultimo vertice visitado: " + actual);
+        }
+
+        if (ultimaSolucion) {
+            System.out.println("Solucion encontrada.");
+            System.out.println("Camino final: " + ultimoCamino);
+            System.out.println("Movimientos: " + Math.max(0, ultimoCamino.size() - 1));
+        } else {
+            System.out.println("No se encontro una solucion.");
+        }
+    }
+    // LEYENDA DE SIMBOLOS
+    private void mostrarLeyenda() {
+
+        System.out.println("\nLEYENDA:");
+        System.out.println("# = Pared");
+        System.out.println("S = Entrada");
+        System.out.println("E = Salida");
+        System.out.println("B = Entrada y salida");
+        System.out.println(". = Vertice visitado");
+        System.out.println("@ = Ultimo vertice visitado");
+        System.out.println("* = Camino final");
+        System.out.println("Espacio = Pasillo sin visitar");
+    }
+    // DIBUJAR LABERINTO
+    private void dibujarLaberinto(
+            Set<Integer> visitados,
+            Integer actual,
+            Set<Integer> camino) {
+
+        int minFila = Integer.MAX_VALUE;
+        int maxFila = Integer.MIN_VALUE;
+        int minColumna = Integer.MAX_VALUE;
+        int maxColumna = Integer.MIN_VALUE;
+
+        // Obtener dimensiones del laberinto
+        for (Posicion p : posiciones.values()) {
+
+            minFila = Math.min(minFila, p.fila);
+            maxFila = Math.max(maxFila, p.fila);
+
+            minColumna = Math.min(minColumna, p.columna);
+            maxColumna = Math.max(maxColumna, p.columna);
+        }
+
+        int filas = maxFila - minFila + 1;
+        int columnas = maxColumna - minColumna + 1;
+
+        char[][] tablero = new char[filas][columnas];
+
+        // Inicializar todas las posiciones como paredes
+        for (int i = 0; i < filas; i++) {
+            Arrays.fill(tablero[i], '#');
+        }
+
+        // Marcar los pasillos
+        for (Posicion p : posiciones.values()) {
+
+            int f = p.fila - minFila;
+            int c = p.columna - minColumna;
+
+            tablero[f][c] = ' ';
+        }
+
+        // Marcar vertices visitados
+        for (int nodo : visitados) {
+
+            Posicion p = posiciones.get(nodo);
+
+            if (p != null && nodo != inicio && nodo != destino) {
+
+                tablero[p.fila - minFila][p.columna - minColumna] = '.';
+            }
+        }
+
+        // Marcar camino final
+        for (int nodo : camino) {
+
+            Posicion p = posiciones.get(nodo);
+
+            if (p != null && nodo != inicio && nodo != destino) {
+
+                tablero[p.fila - minFila][p.columna - minColumna] = '*';
+            }
+        }
+
+        // Marcar ultimo vertice visitado
+        if (actual != null && posiciones.containsKey(actual)
+                && actual != inicio && actual != destino) {
+
+            Posicion p = posiciones.get(actual);
+
+            tablero[p.fila - minFila][p.columna - minColumna] = '@';
+        }
+
+        // Marcar entrada y salida
+        Posicion entrada = posiciones.get(inicio);
+        Posicion salida = posiciones.get(destino);
+
+        if (entrada != null && inicio == destino) {
+
+            tablero[entrada.fila - minFila][entrada.columna - minColumna] = 'B';
+
+        } else {
+
+            if (entrada != null) {
+                tablero[entrada.fila - minFila][entrada.columna - minColumna] = 'S';
+            }
+
+            if (salida != null) {
+                tablero[salida.fila - minFila][salida.columna - minColumna] = 'E';
+            }
+        }
+
+        // Imprimir laberinto
+        for (int i = 0; i < filas; i++) {
+
+            System.out.print("|");
+
+            for (int j = 0; j < columnas; j++) {
+                System.out.print(tablero[i][j]);
+            }
+
+            System.out.println("|");
+        }
+    }
+    // MOSTRAR LABERINTO CON CAMINO FINAL
+    public void mostrarLaberintoConCamino(List<Integer> camino) {
+
+        if (posiciones.isEmpty()) {
+            System.out.println("No hay coordenadas para dibujar el laberinto.");
+            return;
+        }
+
+        Set<Integer> caminoFinal = camino == null
+                ? Collections.emptySet()
+                : new HashSet<>(camino);
+
+        mostrarLeyenda();
+
+        dibujarLaberinto(
+                Collections.emptySet(),
+                null,
+                caminoFinal
+        );
+    }
     // CLASE AUXILIAR: POSICION
     private static class Posicion {
         private int fila;

@@ -3,6 +3,7 @@ package solucionlaberinto1;
 
 import java.util.Scanner;
 import java.util.List;
+import java.util.HashSet;
 
 public class SolucionLaberinto1 {
 
@@ -65,8 +66,11 @@ public class SolucionLaberinto1 {
                             System.out.println("\n[Opcion 2] Resolviendo con DFS...");
 
                             List<Integer> camino = grafoActual.DFS();
-
                             dfsEjecutado = true;
+
+                            grafoActual.despliegaLaberinto(
+                                    grafoActual.getOrdenVisitaDFS()
+                            );
 
                             if (grafoActual.existeSolucionDFS()) {
                                 System.out.println("Solucion DFS encontrada: " + camino);
@@ -88,6 +92,9 @@ public class SolucionLaberinto1 {
 
                             bfsEjecutado = true;
 
+                            grafoActual.despliegaLaberinto(
+                                    grafoActual.getOrdenVisitaBFS()
+                            );
                             if (grafoActual.existeSolucionBFS()) {
                                 System.out.println("Solucion BFS encontrada: " + camino);
                             } else {
@@ -108,6 +115,9 @@ public class SolucionLaberinto1 {
 
                             dijkstraEjecutado = true;
 
+                            grafoActual.despliegaLaberinto(
+                                    grafoActual.getOrdenVisitaDijkstra()
+                            );
                             if (grafoActual.existeSolucionDijkstra()) {
                                 System.out.println("Camino mas corto encontrado: " + camino);
                             } else {
@@ -118,53 +128,62 @@ public class SolucionLaberinto1 {
                         break;
 
                     case 5:
+
                         if (grafoActual == null) {
+
                             System.out.println("\nError: Primero debe cargar un laberinto.");
+
                         } else {
 
                             System.out.println("\n[Opcion 5] MOSTRANDO LAS TRES SOLUCIONES");
 
-                            // DFS
-                            System.out.println("\n--- DFS ---");
-
-                            if (dfsEjecutado) {
-                                System.out.println("Orden de visita: "
-                                        + grafoActual.getOrdenVisitaDFS());
-                                System.out.println("Camino: "
-                                        + grafoActual.getCaminoDFS());
-                                System.out.println("Existe solucion: "
-                                        + grafoActual.existeSolucionDFS());
-                            } else {
-                                System.out.println("DFS todavia no se ha ejecutado.");
+                            // Ejecutar DFS si todavia no se ha realizado
+                            if (!dfsEjecutado) {
+                                System.out.println("\nCalculando DFS...");
+                                grafoActual.DFS();
+                                dfsEjecutado = true;
                             }
 
-                            // BFS
-                            System.out.println("\n--- BFS ---");
-
-                            if (bfsEjecutado) {
-                                System.out.println("Orden de visita: "
-                                        + grafoActual.getOrdenVisitaBFS());
-                                System.out.println("Camino: "
-                                        + grafoActual.getCaminoBFS());
-                                System.out.println("Existe solucion: "
-                                        + grafoActual.existeSolucionBFS());
-                            } else {
-                                System.out.println("BFS todavia no se ha ejecutado.");
+                            // Ejecutar BFS si todavia no se ha realizado
+                            if (!bfsEjecutado) {
+                                System.out.println("\nCalculando BFS...");
+                                grafoActual.BFS();
+                                bfsEjecutado = true;
                             }
 
-                            // Dijkstra
-                            System.out.println("\n--- DIJKSTRA ---");
-
-                            if (dijkstraEjecutado) {
-                                System.out.println("Orden de visita: "
-                                        + grafoActual.getOrdenVisitaDijkstra());
-                                System.out.println("Camino: "
-                                        + grafoActual.getCaminoDijkstra());
-                                System.out.println("Existe solucion: "
-                                        + grafoActual.existeSolucionDijkstra());
-                            } else {
-                                System.out.println("Dijkstra todavia no se ha ejecutado.");
+                            // Ejecutar Dijkstra si todavia no se ha realizado
+                            if (!dijkstraEjecutado) {
+                                System.out.println("\nCalculando Dijkstra...");
+                                grafoActual.caminoMasCorto();
+                                dijkstraEjecutado = true;
                             }
+
+                            // Mostrar resultados DFS
+                            mostrarResumen(
+                                    "DFS",
+                                    grafoActual,
+                                    grafoActual.getOrdenVisitaDFS(),
+                                    grafoActual.getCaminoDFS(),
+                                    grafoActual.existeSolucionDFS()
+                            );
+
+                            // Mostrar resultados BFS
+                            mostrarResumen(
+                                    "BFS",
+                                    grafoActual,
+                                    grafoActual.getOrdenVisitaBFS(),
+                                    grafoActual.getCaminoBFS(),
+                                    grafoActual.existeSolucionBFS()
+                            );
+
+                            // Mostrar resultados Dijkstra
+                            mostrarResumen(
+                                    "DIJKSTRA",
+                                    grafoActual,
+                                    grafoActual.getOrdenVisitaDijkstra(),
+                                    grafoActual.getCaminoDijkstra(),
+                                    grafoActual.existeSolucionDijkstra()
+                            );
                         }
 
                         break;
@@ -186,6 +205,42 @@ public class SolucionLaberinto1 {
         } while (opcion != 6);
 
         scanner.close();
+    }
+    // MOSTRAR RESUMEN DE CADA ALGORITMO
+    private static void mostrarResumen(
+            String nombre,
+            Grafo grafo,
+            List<Integer> ordenVisita,
+            List<Integer> camino,
+            boolean existeSolucion) {
+
+        System.out.println("\n================================");
+        System.out.println("       RESULTADO " + nombre);
+        System.out.println("================================");
+
+        int cantidadVisitados = new HashSet<>(
+                ordenVisita
+        ).size();
+
+        System.out.println("Algoritmo: " + nombre);
+        System.out.println("Vertices visitados: " + cantidadVisitados);
+
+        if (existeSolucion) {
+
+            int movimientos = Math.max(0, camino.size() - 1);
+
+            System.out.println("Camino encontrado: " + camino);
+            System.out.println("Longitud en movimientos: " + movimientos);
+
+            System.out.println("\nLaberinto con camino final:");
+
+            grafo.mostrarLaberintoConCamino(camino);
+
+        } else {
+
+            System.out.println("No se encontro una solucion.");
+            System.out.println("Longitud en movimientos: No disponible.");
+        }
     }
     private static Grafo cargarLaberinto(Scanner scanner) {
 
