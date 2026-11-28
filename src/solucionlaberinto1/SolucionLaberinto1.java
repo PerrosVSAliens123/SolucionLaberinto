@@ -18,6 +18,10 @@ public class SolucionLaberinto1 {
         boolean dfsEjecutado = false;
         boolean bfsEjecutado = false;
         boolean dijkstraEjecutado = false;
+        // Tiempos de ejecucion en nanosegundos
+        long tiempoDFS = -1;
+        long tiempoBFS = -1;
+        long tiempoDijkstra = -1;
 
         do {
             System.out.println("\n<<<<<< MENU DE RESOLUCION DE LABERINTOS >>>>>>");
@@ -48,6 +52,9 @@ public class SolucionLaberinto1 {
                             dfsEjecutado = false;
                             bfsEjecutado = false;
                             dijkstraEjecutado = false;
+                            tiempoDFS = -1;
+                            tiempoBFS = -1;
+                            tiempoDijkstra = -1;
 
                             System.out.println("Laberinto cargado correctamente.");
 
@@ -65,8 +72,15 @@ public class SolucionLaberinto1 {
 
                             System.out.println("\n[Opcion 2] Resolviendo con DFS...");
 
+                            long inicioMedicionDFS = System.nanoTime();
+
                             List<Integer> camino = grafoActual.DFS();
-                            dfsEjecutado = true;
+
+                            tiempoDFS = System.nanoTime() - inicioMedicionDFS;
+
+                            System.out.println("Tiempo DFS: " + tiempoDFS
+                                    + " nanosegundos ("
+                                    + (tiempoDFS / 1_000_000.0) + " ms)");                            dfsEjecutado = true;
 
                             grafoActual.despliegaLaberinto(
                                     grafoActual.getOrdenVisitaDFS()
@@ -88,8 +102,15 @@ public class SolucionLaberinto1 {
 
                             System.out.println("\n[Opcion 3] Resolviendo con BFS...");
 
+                            long inicioMedicionBFS = System.nanoTime();
+
                             List<Integer> camino = grafoActual.BFS();
 
+                            tiempoBFS = System.nanoTime() - inicioMedicionBFS;
+
+                            System.out.println("Tiempo BFS: " + tiempoBFS
+                                    + " nanosegundos ("
+                                    + (tiempoBFS / 1_000_000.0) + " ms)");
                             bfsEjecutado = true;
 
                             grafoActual.despliegaLaberinto(
@@ -111,8 +132,15 @@ public class SolucionLaberinto1 {
 
                             System.out.println("\n[Opcion 4] Resolviendo con Dijkstra...");
 
+                            long inicioMedicionDijkstra = System.nanoTime();
+
                             List<Integer> camino = grafoActual.caminoMasCorto();
 
+                            tiempoDijkstra = System.nanoTime() - inicioMedicionDijkstra;
+
+                            System.out.println("Tiempo Dijkstra: " + tiempoDijkstra
+                                    + " nanosegundos ("
+                                    + (tiempoDijkstra / 1_000_000.0) + " ms)");
                             dijkstraEjecutado = true;
 
                             grafoActual.despliegaLaberinto(
@@ -139,22 +167,42 @@ public class SolucionLaberinto1 {
 
                             // Ejecutar DFS si todavia no se ha realizado
                             if (!dfsEjecutado) {
+
                                 System.out.println("\nCalculando DFS...");
+
+                                long inicioMedicionDFS = System.nanoTime();
+
                                 grafoActual.DFS();
+
+                                tiempoDFS = System.nanoTime() - inicioMedicionDFS;
+
                                 dfsEjecutado = true;
                             }
 
                             // Ejecutar BFS si todavia no se ha realizado
                             if (!bfsEjecutado) {
+
                                 System.out.println("\nCalculando BFS...");
+
+                                long inicioMedicionBFS = System.nanoTime();
+
                                 grafoActual.BFS();
+
+                                tiempoBFS = System.nanoTime() - inicioMedicionBFS;
+
                                 bfsEjecutado = true;
                             }
-
                             // Ejecutar Dijkstra si todavia no se ha realizado
                             if (!dijkstraEjecutado) {
+
                                 System.out.println("\nCalculando Dijkstra...");
+
+                                long inicioMedicionDijkstra = System.nanoTime();
+
                                 grafoActual.caminoMasCorto();
+
+                                tiempoDijkstra = System.nanoTime() - inicioMedicionDijkstra;
+
                                 dijkstraEjecutado = true;
                             }
 
@@ -164,25 +212,33 @@ public class SolucionLaberinto1 {
                                     grafoActual,
                                     grafoActual.getOrdenVisitaDFS(),
                                     grafoActual.getCaminoDFS(),
-                                    grafoActual.existeSolucionDFS()
+                                    grafoActual.existeSolucionDFS(),
+                                    tiempoDFS
                             );
 
-                            // Mostrar resultados BFS
+// Mostrar resultados BFS
                             mostrarResumen(
                                     "BFS",
                                     grafoActual,
                                     grafoActual.getOrdenVisitaBFS(),
                                     grafoActual.getCaminoBFS(),
-                                    grafoActual.existeSolucionBFS()
+                                    grafoActual.existeSolucionBFS(),
+                                    tiempoBFS
                             );
 
-                            // Mostrar resultados Dijkstra
+// Mostrar resultados Dijkstra
                             mostrarResumen(
                                     "DIJKSTRA",
                                     grafoActual,
                                     grafoActual.getOrdenVisitaDijkstra(),
                                     grafoActual.getCaminoDijkstra(),
-                                    grafoActual.existeSolucionDijkstra()
+                                    grafoActual.existeSolucionDijkstra(),
+                                    tiempoDijkstra
+                            );
+                            mostrarComparacionTiempos(
+                                    tiempoDFS,
+                                    tiempoBFS,
+                                    tiempoDijkstra
                             );
                         }
 
@@ -206,13 +262,44 @@ public class SolucionLaberinto1 {
 
         scanner.close();
     }
+    // COMPARAR TIEMPOS DE LOS ALGORITMOS
+    private static void mostrarComparacionTiempos(
+            long tiempoDFS,
+            long tiempoBFS,
+            long tiempoDijkstra) {
+
+        System.out.println("\n================================");
+        System.out.println("     COMPARACION DE TIEMPOS");
+        System.out.println("================================");
+
+        String algoritmoMasRapido = "DFS";
+        long menorTiempo = tiempoDFS;
+
+        if (tiempoBFS < menorTiempo) {
+            menorTiempo = tiempoBFS;
+            algoritmoMasRapido = "BFS";
+        }
+
+        if (tiempoDijkstra < menorTiempo) {
+            menorTiempo = tiempoDijkstra;
+            algoritmoMasRapido = "DIJKSTRA";
+        }
+
+        System.out.println("Menor tiempo observado: "
+                + algoritmoMasRapido);
+
+        System.out.println("Tiempo: " + menorTiempo
+                + " nanosegundos ("
+                + (menorTiempo / 1_000_000.0) + " ms)");
+    }
     // MOSTRAR RESUMEN DE CADA ALGORITMO
     private static void mostrarResumen(
             String nombre,
             Grafo grafo,
             List<Integer> ordenVisita,
             List<Integer> camino,
-            boolean existeSolucion) {
+            boolean existeSolucion,
+            long tiempoNanosegundos) {
 
         System.out.println("\n================================");
         System.out.println("       RESULTADO " + nombre);
